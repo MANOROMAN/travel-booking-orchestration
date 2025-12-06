@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TatilSepetim - Hayalinizdeki Tatil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold text-blue-600 flex items-center gap-2">
+                <i class="fa-solid fa-plane-departure"></i> TatilSepetim
+            </a>
+            <div class="hidden md:flex space-x-8 text-gray-600 font-medium">
+                <a href="#" class="hover:text-blue-600 transition">Anasayfa</a>
+                <a href="#" class="hover:text-blue-600 transition">Uçak Bileti</a>
+                <a href="#" class="hover:text-blue-600 transition">Oteller</a>
+                <a href="#" class="hover:text-blue-600 transition">Araç Kiralama</a>
+                <a href="#" class="hover:text-blue-600 transition">Kampanyalar</a>
+            </div>
+            <button class="bg-blue-600 text-white px-5 py-2 rounded-full hover:bg-blue-700 transition shadow-lg">
+                Giriş Yap
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero-bg h-[600px] flex items-center justify-center text-center text-white px-4 relative">
+        <div class="absolute inset-0 bg-black/40"></div>
+        <div class="max-w-5xl w-full relative z-10">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4 drop-shadow-lg">Keşfetmeye Hazır Mısın?</h1>
+            <p class="text-lg md:text-xl mb-10 opacity-90 drop-shadow-md">Dünyanın en güzel tatil rotaları seni
+                bekliyor.</p>
+
+            <!-- Search Box -->
+            <div class="bg-white p-6 rounded-xl shadow-2xl text-left">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <!-- Nereden -->
+                    <div class="relative">
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Nereden</label>
+                        <div
+                            class="flex items-center bg-gray-100 rounded-md px-3 py-3 border focus-within:border-blue-500 transition">
+                            <i class="fa-solid fa-plane-departure text-gray-400 mr-3"></i>
+                            <input type="text" id="origin" value="İstanbul"
+                                class="bg-transparent w-full outline-none text-gray-800 font-semibold placeholder-gray-400"
+                                placeholder="Şehir veya Havalimanı">
+                        </div>
+                    </div>
+
+                    <!-- Nereye -->
+                    <div class="relative">
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Nereye</label>
+                        <div
+                            class="flex items-center bg-gray-100 rounded-md px-3 py-3 border focus-within:border-blue-500 transition">
+                            <i class="fa-solid fa-location-dot text-gray-400 mr-3"></i>
+                            <input type="text" id="destination" value="Paris"
+                                class="bg-transparent w-full outline-none text-gray-800 font-semibold placeholder-gray-400"
+                                placeholder="Şehir veya Otel">
+                        </div>
+                    </div>
+
+                    <!-- Tarih -->
+                    <div class="relative">
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Gidiş Tarihi</label>
+                        <div
+                            class="flex items-center bg-gray-100 rounded-md px-3 py-3 border focus-within:border-blue-500 transition">
+                            <i class="fa-regular fa-calendar text-gray-400 mr-3"></i>
+                            <input type="date" id="date"
+                                class="bg-transparent w-full outline-none text-gray-800 font-semibold">
+                        </div>
+                    </div>
+
+                    <!-- Button -->
+                    <div class="flex items-end">
+                        <button onclick="fetchTrip()"
+                            class="w-full bg-orange-500 text-white py-3 rounded-md font-bold hover:bg-orange-600 transition flex items-center justify-center gap-2 shadow-md text-lg">
+                            <i class="fa-solid fa-magnifying-glass"></i> ARA
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-12 flex-grow">
+
+        <!-- Status Area -->
+        <div id="statusArea" class="mb-8"></div>
+
+        <!-- Results Grid (Now 4 Columns) -->
+        <div id="resultArea" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 hidden">
+
+            <!-- Flight Card -->
+            <div
+                class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition duration-300 border border-gray-100 group">
+                <div
+                    class="bg-blue-600 text-white p-4 flex justify-between items-center group-hover:bg-blue-700 transition">
+                    <h3 class="font-bold text-lg"><i class="fa-solid fa-plane mr-2"></i> Uçuş</h3>
+                    <span class="bg-white/20 px-2 py-1 rounded text-xs">En Uygun</span>
+                </div>
+                <div class="p-6" id="flightContent">
+                    <!-- JS will fill here -->
+                </div>
+            </div>
+
+            <!-- Hotel Card -->
+            <div
+                class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition duration-300 border border-gray-100 group">
+                <div
+                    class="bg-purple-600 text-white p-4 flex justify-between items-center group-hover:bg-purple-700 transition">
+                    <h3 class="font-bold text-lg"><i class="fa-solid fa-hotel mr-2"></i> Konaklama</h3>
+                    <span class="bg-white/20 px-2 py-1 rounded text-xs">Önerilen</span>
+                </div>
+                <div class="p-6" id="hotelContent">
+                    <!-- JS will fill here -->
+                </div>
+            </div>
+
+            <!-- Car Rental Card (NEW) -->
+            <div
+                class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition duration-300 border border-gray-100 group">
+                <div
+                    class="bg-orange-500 text-white p-4 flex justify-between items-center group-hover:bg-orange-600 transition">
+                    <h3 class="font-bold text-lg"><i class="fa-solid fa-car mr-2"></i> Araç Kiralama</h3>
+                    <span class="bg-white/20 px-2 py-1 rounded text-xs">Premium</span>
+                </div>
+                <div class="p-6" id="carContent">
+                    <!-- JS will fill here -->
+                </div>
+            </div>
+
+            <!-- Payment Card -->
+            <div
+                class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition duration-300 border border-gray-100 group">
+                <div
+                    class="bg-green-600 text-white p-4 flex justify-between items-center group-hover:bg-green-700 transition">
+                    <h3 class="font-bold text-lg"><i class="fa-solid fa-credit-card mr-2"></i> Özet</h3>
+                    <span class="bg-white/20 px-2 py-1 rounded text-xs">Güvenli</span>
+                </div>
+                <div class="p-6" id="paymentContent">
+                    <!-- JS will fill here -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Features Section -->
+        <div id="features" class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+            <div class="p-6 bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition">
+                <div
+                    class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3 class="font-bold text-xl mb-2 text-gray-800">Güvenli Rezervasyon</h3>
+                <p class="text-gray-500">Tüm işlemleriniz 256-bit SSL sertifikası ile korunmaktadır.</p>
+            </div>
+            <div class="p-6 bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition">
+                <div
+                    class="w-16 h-16 bg-orange-50 text-orange-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+                <h3 class="font-bold text-xl mb-2 text-gray-800">7/24 Destek</h3>
+                <p class="text-gray-500">Tatiliniz boyunca uzman ekibimiz her an yanınızda.</p>
+            </div>
+            <div class="p-6 bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition">
+                <div
+                    class="w-16 h-16 bg-green-50 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+                <h3 class="font-bold text-xl mb-2 text-gray-800">En İyi Fiyat</h3>
+                <p class="text-gray-500">Daha uygununu bulursanız aradaki farkı iade ediyoruz.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-10 mt-auto border-t border-gray-800">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-6 md:mb-0">
+                    <a href="#" class="text-2xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-plane-departure"></i> TatilSepetim
+                    </a>
+                    <p class="text-gray-400 mt-2 text-sm">Hayalinizdeki tatile bir adım uzaktasınız.</p>
+                </div>
+                <div class="flex space-x-6 text-2xl">
+                    <a href="#" class="hover:text-blue-400 transition transform hover:scale-110"><i
+                            class="fa-brands fa-facebook"></i></a>
+                    <a href="#" class="hover:text-pink-500 transition transform hover:scale-110"><i
+                            class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="hover:text-blue-300 transition transform hover:scale-110"><i
+                            class="fa-brands fa-twitter"></i></a>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-500 text-sm">
+                &copy; 2025 TatilSepetim. Tüm hakları saklıdır.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Set default date to today
+        document.getElementById('date').valueAsDate = new Date();
+
+        async function fetchTrip() {
+            // Get User Inputs
+            const origin = document.getElementById('origin').value || 'İstanbul';
+            const destination = document.getElementById('destination').value || 'Paris';
+            const dateInput = document.getElementById('date').value;
+            const date = dateInput ? new Date(dateInput).toLocaleDateString('tr-TR') : new Date().toLocaleDateString('tr-TR');
+
+            const resultArea = document.getElementById('resultArea');
+            const statusArea = document.getElementById('statusArea');
+            const features = document.getElementById('features');
+
+            // Reset UI
+            statusArea.innerHTML = '<div class="text-center py-12"><i class="fa-solid fa-circle-notch fa-spin text-5xl text-blue-600"></i><p class="mt-4 text-gray-600 font-medium text-lg">Mükemmel tatil paketi hazırlanıyor...</p><p class="text-sm text-gray-400">Orkestrasyon Servisi: Uçuş, Otel, Araç ve Ödeme servislerine istek gönderiyor...</p></div>';
+            resultArea.classList.add('hidden');
+            features.classList.add('hidden');
+
+            try {
+                const startTime = Date.now();
+                // Always fetch ID 1 for demo purposes, but we will display user inputs
+                const response = await fetch(`http://localhost:3000/trips/1`);
+                const data = await response.json();
+                const duration = Date.now() - startTime;
+
+                // Determine Status (Check for errors in ANY service)
+                let statusHtml = '';
+                const hasFlightError = data?.flight?.error;
+                const hasHotelError = data?.hotel?.error;
+                const hasCarError = data?.car?.error;
+                const hasPaymentError = data?.payment?.error;
+
+                // If any service failed
+                if (hasFlightError || hasHotelError || hasCarError || hasPaymentError) {
+                    statusHtml = `
+                        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-lg shadow-sm flex items-start animate-pulse">
+                            <i class="fa-solid fa-triangle-exclamation text-yellow-500 text-2xl mr-4 mt-1"></i>
+                            <div>
+                                <h4 class="font-bold text-yellow-800 text-lg">Kısmi Başarılı (${duration}ms)</h4>
+                                <p class="text-yellow-700">Circuit Breaker Devrede! Bazı servisler (Örn: ${hasCarError ? 'Araç' : (hasHotelError ? 'Otel' : 'Uçuş')}) yanıt vermedi, ancak sistem çökmedi. Diğer sonuçlar aşağıda.</p>
+                            </div>
+                        </div>`;
+                } else {
+                    statusHtml = `
+                        <div class="bg-green-50 border-l-4 border-green-500 p-6 rounded-lg shadow-sm flex items-start">
+                            <i class="fa-solid fa-circle-check text-green-500 text-2xl mr-4 mt-1"></i>
+                            <div>
+                                <h4 class="font-bold text-green-800 text-lg">İşlem Başarılı (${duration}ms)</h4>
+                                <p class="text-green-700">Tüm servislerden (Uçuş, Otel, Araç, Ödeme) veri başarıyla toplandı (Aggregation).</p>
+                            </div>
+                        </div>`;
+                }
+                statusArea.innerHTML = statusHtml;
+
+                // 1. FLIGHT CARD
+                const flight = data.flight || { error: 'Veri Yok' };
+                document.getElementById('flightContent').innerHTML = flight.error ?
+                    `<div class="text-red-500 font-medium flex items-center justify-center h-32 flex-col gap-2"><i class="fa-solid fa-circle-xmark text-2xl"></i><span>${flight.error}</span></div>` :
+                    `
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-gray-800">${origin.substring(0, 3).toUpperCase()}</div>
+                            <div class="text-xs text-gray-500">${origin}</div>
+                        </div>
+                        <div class="flex flex-col items-center px-4">
+                            <i class="fa-solid fa-plane text-blue-500 text-xl"></i>
+                            <div class="h-[1px] w-12 bg-gray-300 my-1"></div>
+                            <span class="text-xs text-gray-400">Direkt</span>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-gray-800">${destination.substring(0, 3).toUpperCase()}</div>
+                            <div class="text-xs text-gray-500">${destination}</div>
+                        </div>
+                    </div>
+                    <div class="space-y-3 text-sm text-gray-600 bg-gray-50 p-3 rounded-lg">
+                        <div class="flex justify-between"><span><i class="fa-regular fa-calendar mr-2"></i>Tarih:</span> <span class="font-semibold text-gray-800">${date}</span></div>
+                        <div class="flex justify-between"><span><i class="fa-solid fa-ticket mr-2"></i>Sefer:</span> <span class="font-semibold text-gray-800">${flight.flightNumber || 'TK-1923'}</span></div>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-gray-100 flex justify-between items-center">
+                        <span class="text-gray-500 text-sm">Fiyat</span>
+                        <span class="text-2xl font-bold text-blue-600">${flight.price || '2.500'} ₺</span>
+                    </div>
+                    <button class="w-full mt-4 bg-blue-50 text-blue-600 py-2 rounded font-semibold hover:bg-blue-100 transition">Seç</button>
+                    `;
+
+                // 2. HOTEL CARD
+                const hotel = data.hotel || { error: 'Servis Hatası' };
+                document.getElementById('hotelContent').innerHTML = hotel.error ?
+                    `<div class="bg-red-50 p-4 rounded-lg text-red-600 text-sm border border-red-100 flex flex-col items-center justify-center h-full text-center min-h-[200px]">
+                        <i class="fa-solid fa-hotel text-4xl mb-4 opacity-50"></i>
+                        <strong>${hotel.error}</strong>
+                        <span class="text-xs text-red-400 mt-2 block">Otel servisi geçici olarak devre dışı (Circuit Open).</span>
+                    </div>` :
+                    `
+                    <div class="mb-4 relative">
+                        <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" class="w-full h-32 object-cover rounded-lg mb-3">
+                        <span class="absolute top-2 right-2 bg-white px-2 py-1 rounded text-xs font-bold shadow-sm text-yellow-500"><i class="fa-solid fa-star"></i> ${hotel.stars}</span>
+                    </div>
+                    <h4 class="text-lg font-bold text-gray-800 leading-tight mb-2">${hotel.name}</h4>
+                    <div class="space-y-2 text-sm text-gray-600">
+                        <div class="flex items-center"><i class="fa-solid fa-location-dot w-5 text-gray-400"></i> ${hotel.city} Merkez</div>
+                        <div class="flex items-center"><i class="fa-solid fa-bed w-5 text-gray-400"></i> King Suite</div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center">
+                        <span class="text-gray-500 text-sm">Gecelik</span>
+                        <span class="text-2xl font-bold text-purple-600">${hotel.pricePerNight} ₺</span>
+                    </div>
+                    <button class="w-full mt-4 bg-purple-50 text-purple-600 py-2 rounded font-semibold hover:bg-purple-100 transition">İncele</button>
+                    `;
+
+                // 3. CAR CARD (NEW)
+                const car = data.car || { error: 'Erişilemedi' };
+                document.getElementById('carContent').innerHTML = car.error ?
+                    `<div class="bg-red-50 p-4 rounded-lg text-red-600 text-sm border border-red-100 flex flex-col items-center justify-center h-full text-center min-h-[200px]">
+                        <i class="fa-solid fa-car-burst text-4xl mb-4 opacity-50"></i>
+                        <strong>${car.error}</strong>
+                        <span class="text-xs text-red-400 mt-2 block">Kiralama servisine ulaşılamadı.</span>
+                    </div>` :
+                    `
+                    <div class="mb-4 relative">
+                        <img src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" class="w-full h-32 object-cover rounded-lg mb-3">
+                        <span class="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs font-bold shadow-sm">Premium</span>
+                    </div>
+                    <h4 class="text-lg font-bold text-gray-800 leading-tight mb-2">${car.model}</h4>
+                    <div class="space-y-2 text-sm text-gray-600">
+                        <div class="flex items-center"><i class="fa-solid fa-gas-pump w-5 text-gray-400"></i> Dizel / Otomatik</div>
+                        <div class="flex items-center"><i class="fa-solid fa-gauge-high w-5 text-gray-400"></i> ${car.type}</div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center">
+                        <span class="text-gray-500 text-sm">Günlük</span>
+                        <span class="text-2xl font-bold text-orange-600">${car.pricePerDay} ₺</span>
+                    </div>
+                    <button class="w-full mt-4 bg-orange-50 text-orange-600 py-2 rounded font-semibold hover:bg-orange-100 transition">Kirala</button>
+                    `;
+
+                // 4. PAYMENT & SUMMARY CARD
+                const payment = data.payment || { error: 'Hesaplanamadı' };
+                // Calculate total properly if data exists
+                let totalAmount = 0;
+                let summaryDetail = '';
+
+                if (!flight.error) { totalAmount += (flight.price || 0); summaryDetail += `<div class="flex justify-between text-sm text-gray-600"><span>Uçuş</span> <span>${flight.price} ₺</span></div>`; }
+                if (!hotel.error) { totalAmount += (hotel.pricePerNight * 5 || 0); summaryDetail += `<div class="flex justify-between text-sm text-gray-600"><span>Otel (5 Gün)</span> <span>${hotel.pricePerNight * 5} ₺</span></div>`; }
+                if (!car.error) { totalAmount += (car.pricePerDay * 3 || 0); summaryDetail += `<div class="flex justify-between text-sm text-gray-600"><span>Araç (3 Gün)</span> <span>${car.pricePerDay * 3} ₺</span></div>`; }
+
+                document.getElementById('paymentContent').innerHTML = payment.error ?
+                    `<div class="text-red-500 font-medium text-center flex flex-col justify-center h-full"><i class="fa-solid fa-circle-xmark text-3xl mb-2"></i>Ödeme Servisi Hatası</div>` :
+                    `
+                    <div class="text-center mb-6 bg-green-50 p-4 rounded-lg border border-green-100">
+                        <div class="inline-block p-3 bg-green-100 rounded-full text-green-600 mb-2 shadow-sm">
+                            <i class="fa-solid fa-check text-2xl"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-800">Ödeme Onayı</h4>
+                        <p class="text-[10px] text-gray-500 font-mono tracking-tighter mt-1">ID: ${payment.transactionId}</p>
+                    </div>
+                    <div class="space-y-2 mb-4">
+                         ${summaryDetail}
+                         <div class="h-[1px] bg-gray-200 my-2"></div>
+                    </div>
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-gray-800 font-bold">Toplam</span>
+                        <span class="text-3xl font-bold text-gray-900">${totalAmount > 0 ? totalAmount : payment.amount} ₺</span>
+                    </div>
+                    <button class="w-full mt-4 bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition shadow-lg shadow-green-200 uppercase tracking-wide text-sm">Ödemeyi Tamamla</button>
+                    `;
+
+                resultArea.classList.remove('hidden');
+
+            } catch (error) {
+                statusArea.innerHTML = `
+                    <div class="bg-red-50 border-l-4 border-red-500 p-6 rounded-lg shadow-sm flex items-start">
+                        <i class="fa-solid fa-circle-xmark text-red-500 text-2xl mr-4 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-red-800 text-lg">Bağlantı Hatası</h4>
+                            <p class="text-red-700">API Gateway'e erişilemiyor. Lütfen sistemin çalıştığından emin olun (npm run start).</p>
+                             <p class="text-xs text-red-500 mt-2 font-mono bg-red-100 p-2 rounded">${error.message}</p>
+                        </div>
+                    </div>`;
+                features.classList.remove('hidden');
+            }
+        }
+    </script>
+    </body>
+
+</html>

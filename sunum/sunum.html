@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="tr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>API Orkestrasyonu Projesi</title>
+    <!-- Reveal.js Core CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reset.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/black.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* --- GLOBAL & FONTS --- */
+        :root {
+            --bg-color: #000000;
+            --text-main: #ffffff;
+            --text-muted: #d4d4d4;
+            --accent-blue: #38bdf8;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --accent-yellow: #fbbf24;
+            --border-color: #333;
+            --card-bg: #111;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+        }
+
+        .reveal {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Typography */
+        .reveal h1,
+        .reveal h2,
+        .reveal h3 {
+            text-transform: none;
+            color: var(--text-main);
+        }
+
+        .reveal h1 {
+            font-weight: 800;
+            font-size: 2.5em;
+            letter-spacing: -1px;
+        }
+
+        .reveal h2 {
+            font-weight: 700;
+            font-size: 1.8em;
+            color: var(--accent-blue);
+            margin-bottom: 30px;
+        }
+
+        .reveal p,
+        .reveal li {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: var(--text-muted);
+        }
+
+        .reveal strong {
+            color: white;
+            font-weight: 600;
+        }
+
+        /* --- SLIDE 1: COVER (MONOCHROME & HIERARCHY) --- */
+        .cover-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            height: 90vh;
+            width: 100%;
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        .cover-title {
+            font-size: 3em !important;
+            font-weight: 900 !important;
+            letter-spacing: -2px;
+            margin: 0;
+            line-height: 1.0;
+        }
+
+        .cover-subtitle {
+            font-size: 1.5em !important;
+            font-weight: 300 !important;
+            color: #ccc !important;
+            margin: 0 !important;
+        }
+
+        .cover-topic {
+            font-size: 1.2em;
+            color: #999;
+            font-weight: 300;
+            border-top: 1px solid #333;
+            padding-top: 20px;
+            margin-top: 0;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .cover-author {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .author-name {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.5px;
+        }
+
+        .author-id {
+            font-size: 1.1em;
+            font-weight: 300;
+            color: #777;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+
+        /* --- LAYOUT UTILITIES --- */
+        .grid-tech {
+            display: grid;
+            grid-template-columns: 80px 1fr 2fr;
+            gap: 20px;
+            text-align: left;
+            align-items: center;
+            border-bottom: 1px solid #222;
+            padding: 20px 0;
+        }
+
+        .grid-tech:last-child {
+            border-bottom: none;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        /* --- ANIMATIONS (SLIDE 7 & 8) --- */
+        .node {
+            background: #111;
+            border: 2px solid #444;
+            border-radius: 8px;
+            padding: 10px;
+            width: 140px;
+            /* INCREASED WIDTH FOR GATEWAY */
+            text-align: center;
+            z-index: 2;
+            color: white;
+            font-size: 0.9em;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .node i {
+            font-size: 1.5em;
+        }
+
+        .link-line {
+            height: 2px;
+            background: #444;
+            flex-grow: 1;
+            min-width: 60px;
+            /* Slightly wider */
+            position: relative;
+        }
+
+        /* New Horizontal Flow */
+        .flow-horizontal {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            width: 100%;
+            /* FULL WIDTH */
+            max-width: 1400px;
+        }
+
+        .packet {
+            width: 12px;
+            height: 12px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            position: absolute;
+            top: -5px;
+            left: 0;
+            opacity: 0;
+        }
+
+        /* Sync Animations */
+        /* Packet moves in 2s */
+        .flow-horizontal .packet {
+            animation: moveRight 2s infinite linear;
+        }
+
+        /* Node flashes green at 90% mark (approx 1.8s) when packet hits */
+        .flash-success {
+            animation: flashGreen 2s infinite linear;
+        }
+
+        .flash-fail {
+            /* For the failed node if needed, currently static red is fine */
+        }
+
+        @keyframes moveRight {
+            0% {
+                left: 0;
+                opacity: 1;
+            }
+
+            90% {
+                left: 100%;
+                opacity: 1;
+            }
+
+            100% {
+                left: 100%;
+                opacity: 0;
+            }
+        }
+
+        @keyframes flashGreen {
+            0% {
+                border-color: #444;
+                box-shadow: none;
+            }
+
+            85% {
+                border-color: #444;
+                box-shadow: none;
+                color: white;
+            }
+
+            90% {
+                border-color: var(--accent-green);
+                box-shadow: 0 0 15px rgba(34, 197, 94, 0.6);
+                color: var(--accent-green);
+            }
+
+            100% {
+                border-color: #444;
+                box-shadow: none;
+                color: white;
+            }
+        }
+
+        /* Tech Table Style */
+        .tech-icon {
+            font-size: 2.5em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- SLIDE 1: KAPAK -->
+            <section>
+                <div class="cover-container">
+                    <div>
+                        <h1 class="cover-title">API Orkestrasyonu</h1>
+                        <h3 class="cover-subtitle" style="margin-top: 15px !important;">Korelasyon & Kompozit Endpoint
+                            Mimarisi</h3>
+                    </div>
+                    <div class="cover-topic">Zaman Aşımları ve Devre Kesici</div>
+                    <div class="cover-author">
+                        <span class="author-name">Yusuf GÜNEL</span>
+                        <span class="author-id">224410055</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 2: Proje Nedir? -->
+            <section>
+                <h2>1. Proje Nedir?</h2>
+                <div
+                    style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 50px; text-align: left; align-items: start; margin-top: 40px;">
+                    <div>
+                        <p style="font-size: 1.3em; margin-bottom: 20px; line-height: 1.4;">
+                            Bu proje, birbirinden bağımsız çalışan servislerin (Microservices) tek bir merkezden
+                            yönetilmesini sağlayan <strong style="color: var(--accent-blue);">Orchestrator
+                                Pattern</strong> çalışmasıdır.
+                        </p>
+                    </div>
+                    <div style="border-left: 1px solid #444; padding-left: 30px;">
+                        <ul
+                            style="display: block; font-size: 1.1em; color: var(--text-muted); list-style: none; padding: 0;">
+                            <li class="fragment" style="margin-bottom: 25px;"><i class="fa-solid fa-arrow-right"
+                                    style="color:var(--accent-blue); margin-right:10px;"></i> Karmaşık iş süreçlerini
+                                (örn. Biletleme) yönetir.</li>
+                            <li class="fragment" style="margin-bottom: 25px;"><i class="fa-solid fa-arrow-right"
+                                    style="color:var(--accent-blue); margin-right:10px;"></i> Hata durumlarında sistemin
+                                çökmesini engeller.</li>
+                            <li class="fragment"><i class="fa-solid fa-arrow-right"
+                                    style="color:var(--accent-blue); margin-right:10px;"></i> Kullanıcıya tek bir
+                                muhatap (Gateway) sunar.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 3: Sorun vs Çözüm -->
+            <section>
+                <h2>2. Neden Değişim Gerekti?</h2>
+                <div
+                    style="display: flex; align-items: center; justify-content: center; gap: 60px; margin-bottom: 30px;">
+                    <div style="text-align: center;">
+                        <div
+                            style="border: 2px solid #ef4444; padding: 15px; border-radius: 12px; margin-bottom: 10px; display: inline-block;">
+                            <i class="fa-solid fa-server" style="font-size: 2em; color: #ef4444;"></i>
+                        </div>
+                        <h4 style="color: #ef4444; margin: 0; font-size: 1.2em;">MONOLITH</h4>
+                    </div>
+                    <i class="fa-solid fa-arrow-right-long" style="font-size: 2em; color: #555;"></i>
+                    <div style="text-align: center;">
+                        <div
+                            style="border: 2px solid #22c55e; padding: 15px; border-radius: 12px; margin-bottom: 10px; display: inline-block;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
+                                <i class="fa-solid fa-plane" style="color: #22c55e;"></i>
+                                <i class="fa-solid fa-hotel" style="color: #22c55e;"></i>
+                                <i class="fa-solid fa-car" style="color: #22c55e;"></i>
+                                <i class="fa-solid fa-users" style="color: #22c55e;"></i>
+                            </div>
+                        </div>
+                        <h4 style="color: #22c55e; margin: 0; font-size: 1.2em;">MICROSERVICES</h4>
+                    </div>
+                </div>
+
+                <div
+                    style="display: grid; grid-template-columns: 1fr 50px 1fr; gap: 20px; text-align: left; width: 95%; margin: 0 auto; font-size: 1.0em; align-items: center;">
+                    <div class="fragment" data-fragment-index="1"
+                        style="text-align: right; color: #aaa; border-right: 3px solid #ef4444; padding-right: 20px;">
+                        Tek bir hata tüm sistemi <strong style="color:#ef4444">çökertir</strong>.
+                    </div>
+                    <div class="fragment" data-fragment-index="1" style="text-align: center; color: #555;"><i
+                            class="fa-solid fa-arrow-right"></i></div>
+                    <div class="fragment" data-fragment-index="2"
+                        style="color: #fff; border-left: 3px solid #22c55e; padding-left: 20px;">
+                        Hata izolasyonu ile sistem <strong style="color:#22c55e">ayakta kalır</strong>.
+                    </div>
+
+                    <div class="fragment" data-fragment-index="3"
+                        style="text-align: right; color: #aaa; border-right: 3px solid #ef4444; padding-right: 20px;">
+                        <strong style="color:#ef4444">Teknoloji bağımlılığı</strong> (Örn: Sadece Java).
+                    </div>
+                    <div class="fragment" data-fragment-index="3" style="text-align: center; color: #555;"><i
+                            class="fa-solid fa-arrow-right"></i></div>
+                    <div class="fragment" data-fragment-index="4"
+                        style="color: #fff; border-left: 3px solid #22c55e; padding-left: 20px;">
+                        Her servis <strong style="color:#22c55e">farklı dilde</strong> yazılabilir.
+                    </div>
+
+                    <div class="fragment" data-fragment-index="5"
+                        style="text-align: right; color: #aaa; border-right: 3px solid #ef4444; padding-right: 20px;">
+                        Kod büyüdükçe <strong style="color:#ef4444">hantallaşır</strong>, <strong
+                            style="color:#ef4444">güncellemek zordur</strong>.
+                    </div>
+                    <div class="fragment" data-fragment-index="5" style="text-align: center; color: #555;"><i
+                            class="fa-solid fa-arrow-right"></i></div>
+                    <div class="fragment" data-fragment-index="6"
+                        style="color: #fff; border-left: 3px solid #22c55e; padding-left: 20px;">
+                        Bağımsız ve <strong style="color:#22c55e">hızlı dağıtım</strong> (Deployment).
+                    </div>
+
+                    <div class="fragment" data-fragment-index="7"
+                        style="text-align: right; color: #aaa; border-right: 3px solid #ef4444; padding-right: 20px;">
+                        Yük arttığında <strong style="color:#ef4444">pahalı donanım</strong> gerekir.
+                    </div>
+                    <div class="fragment" data-fragment-index="7" style="text-align: center; color: #555;"><i
+                            class="fa-solid fa-arrow-right"></i></div>
+                    <div class="fragment" data-fragment-index="8"
+                        style="color: #fff; border-left: 3px solid #22c55e; padding-left: 20px;">
+                        <strong style="color:#22c55e">Ucuz sunucu</strong> ekleyerek büyür.
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 4: Kavramlar -->
+            <section>
+                <h2>3. Kritik Kavramlar</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; text-align: left;">
+                    <div class="card">
+                        <i class="fa-solid fa-compress-arrows-alt"
+                            style="color: var(--accent-blue); font-size: 2em; margin-bottom: 15px;"></i>
+                        <h4 style="color: white; font-size: 1.2em;">1. Kompozit Endpoint</h4>
+                        <p style="font-size: 0.9em; margin-top: 10px;">
+                            Tek bir API çağrısıyla birden fazla farklı servisten veri toplama işlemidir.
+                            <br><br>
+                            <em style="color: #777;">Örn: GET /tatil-paketi → (Uçak + Otel + Araba)</em>
+                        </p>
+                    </div>
+                    <div class="card">
+                        <i class="fa-solid fa-fingerprint"
+                            style="color: var(--accent-yellow); font-size: 2em; margin-bottom: 15px;"></i>
+                        <h4 style="color: white; font-size: 1.2em;">2. Korelasyon ID (İzleme)</h4>
+                        <p style="font-size: 0.9em; margin-top: 10px;">
+                            Dağıtık sistemde bir isteğin hangi servislerden geçtiğini takip etmek için kullanılan
+                            <strong>Benzersiz Kimlik</strong> etiketidir.
+                            <br><br>
+                            <em style="color: #777;">Header: X-Correlation-ID: abc-123</em>
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 5: Çözüm Detayları -->
+            <section>
+                <h2>4. Çözüm: Güvenlik, Performans & Dayanıklılık</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; text-align: left;">
+                    <div class="card">
+                        <i class="fa-solid fa-shield-halved"
+                            style="color: var(--accent-yellow); font-size: 2em; margin-bottom: 15px;"></i>
+                        <h4 style="color: white; font-size: 1.1em;">Güvenlik (Gateway)</h4>
+                        <p style="font-size: 0.8em;">
+                            Dış dünya sadece tek kapıyı görür. Servisler private network'te dışa kapalıdır.
+                        </p>
+                    </div>
+                    <div class="card">
+                        <i class="fa-solid fa-stopwatch"
+                            style="color: var(--accent-blue); font-size: 2em; margin-bottom: 15px;"></i>
+                        <h4 style="color: white; font-size: 1.1em;">Performans (Paralel)</h4>
+                        <p style="font-size: 0.8em;">
+                            İstekler sıralı (Waterfall) değil paralel işlenir. <br>
+                            <em>Toplam Süre = En yavaş istek.</em>
+                        </p>
+                    </div>
+                    <div class="card">
+                        <i class="fa-solid fa-heart-pulse"
+                            style="color: var(--accent-red); font-size: 2em; margin-bottom: 15px;"></i>
+                        <h4 style="color: white; font-size: 1.1em;">Hata Toleransı</h4>
+                        <p style="font-size: 0.8em;">
+                            Bir servis çökse bile sistem <strong>Circuit Breaker</strong> ile cevap vermeye devam eder.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 6: Teknolojiler -->
+            <section>
+                <h2>5. Teknolojiler</h2>
+                <div style="background: #111; padding: 40px; border-radius: 15px; border: 1px solid #333; width: 95%;">
+                    <div class="grid-tech" style="padding-left: 20px;">
+                        <div class="tech-icon"><i class="fa-brands fa-node-js" style="color: #E0234E;"></i></div>
+                        <div style="font-weight: bold; font-size: 1.2em; color: white; padding-left: 30px;">NestJS</div>
+                        <div style="font-size: 0.9em; color: #aaa;">Backend. Modüler mimari, Type-safe yapı ve
+                            Dependency Injection için seçildi.</div>
+                    </div>
+                    <div class="grid-tech" style="padding-left: 20px;">
+                        <div class="tech-icon"><i class="fa-brands fa-docker" style="color: #2496ed;"></i></div>
+                        <div style="font-weight: bold; font-size: 1.2em; color: white; padding-left: 30px;">Docker</div>
+                        <div style="font-size: 0.9em; color: #aaa;">Her servisi izole konteynerlerde (Container)
+                            çalıştırmak ve hızlı dağıtım için.</div>
+                    </div>
+                    <div class="grid-tech" style="padding-left: 20px;">
+                        <div class="tech-icon"><i class="fa-solid fa-toggle-off" style="color: #fff;"></i></div>
+                        <div style="font-weight: bold; font-size: 1.2em; color: white; padding-left: 30px;">Opossum
+                        </div>
+                        <div style="font-size: 0.9em; color: #aaa;">Hata toleransı için Circuit Breaker kütüphanesi.
+                            Netflix/Hystrix'in Node.js alternatifi.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 7: Demo A (Green Flash Animation) -->
+            <section>
+                <h2>Senaryo A: İdeal Akış</h2>
+                <p style="font-size: 0.9em; margin-bottom: 30px;">Korelasyon ID ile takip, Paralel Veri Toplama</p>
+
+                <div class="flow-horizontal">
+                    <!-- Client -->
+                    <div class="node"><i class="fa-solid fa-user"></i>Client</div>
+
+                    <!-- Link to Gateway -->
+                    <div class="link-line">
+                        <div class="packet"></div>
+                        <div
+                            style="position:absolute; top:-35px; left:20px; font-size:0.6em; color:#777; white-space: nowrap;">
+                            ID: #A1</div>
+                    </div>
+
+                    <!-- Gateway -->
+                    <div class="node" style="border-color: var(--accent-blue);"><i
+                            class="fa-solid fa-server"></i>Gateway</div>
+
+                    <!-- Fan-out Lines -->
+                    <div
+                        style="display:flex; flex-direction:column; justify-content:space-around; gap:10px; flex-grow:1;">
+
+                        <!-- 1. Uçuş -->
+                        <div style="display:flex; align-items:center;">
+                            <div class="link-line">
+                                <div class="packet" style="width:8px; height:8px;"></div>
+                            </div>
+                            <div class="node flash-success"><i class="fa-solid fa-plane"></i>Uçuş</div>
+                        </div>
+
+                        <!-- 2. Otel -->
+                        <div style="display:flex; align-items:center;">
+                            <div class="link-line">
+                                <div class="packet" style="width:8px; height:8px;"></div>
+                            </div>
+                            <div class="node flash-success"><i class="fa-solid fa-hotel"></i>Otel</div>
+                        </div>
+
+                        <!-- 3. Araç -->
+                        <div style="display:flex; align-items:center;">
+                            <div class="link-line">
+                                <div class="packet" style="width:8px; height:8px;"></div>
+                            </div>
+                            <div class="node flash-success"><i class="fa-solid fa-car"></i>Araç</div>
+                        </div>
+
+                        <!-- 4. Ödeme -->
+                        <div style="display:flex; align-items:center;">
+                            <div class="link-line">
+                                <div class="packet" style="width:8px; height:8px;"></div>
+                            </div>
+                            <div class="node flash-success"><i class="fa-solid fa-credit-card"></i>Ödeme</div>
+                        </div>
+
+                    </div>
+
+                </div>
+                <!-- Result -->
+                <div
+                    style="margin-top: 10px; border: 1px solid var(--accent-green); display:inline-block; padding: 10px 20px; border-radius: 50px; color: var(--accent-green);">
+                    <i class="fa-solid fa-check"></i> 200 OK (Tüm Servisler Başarılı)
+                </div>
+            </section>
+
+            <!-- SLIDE 8: Demo B (Partial Success Animation) -->
+            <section>
+                <h2>Senaryo B: Kriz Anı</h2>
+                <p style="font-size: 0.9em; margin-bottom: 30px;">Araç Servisi Çöktü (Timeout)</p>
+
+                <div class="flow-horizontal">
+                    <div class="node"><i class="fa-solid fa-user"></i>Client</div>
+
+                    <div class="link-line"></div>
+
+                    <div class="node" style="border-color: var(--accent-yellow);"><i
+                            class="fa-solid fa-shield-halved"></i>Gateway</div>
+
+                    <div
+                        style="display:flex; flex-direction:column; justify-content:space-around; gap:10px; flex-grow:1;">
+
+                        <!-- 1. Uçuş (OK - Animated) -->
+                        <div style="display:flex; align-items:center;">
+                            <div class="link-line">
+                                <div class="packet" style="width:8px; height:8px;"></div>
+                            </div>
+                            <div class="node flash-success"><i class="fa-solid fa-plane"></i>Uçuş</div>
+                        </div>
+
+                        <!-- 2. Otel (OK - Animated) -->
+                        <div style="display:flex; align-items:center;">
+                            <div class="link-line">
+                                <div class="packet" style="width:8px; height:8px;"></div>
+                            </div>
+                            <div class="node flash-success"><i class="fa-solid fa-hotel"></i>Otel</div>
+                        </div>
+
+                        <!-- 3. Araç (FAILED - Static Red) -->
+                        <div style="display:flex; align-items:center;">
+                            <!-- FAILED CONNECTION -->
+                            <div class="link-line"
+                                style="background: transparent; border-bottom: 2px dashed var(--accent-red);"></div>
+                            <div class="node" style="border-color: var(--accent-red); color: var(--accent-red);"><i
+                                    class="fa-solid fa-xmark"></i>Araç</div>
+                        </div>
+
+                        <!-- 4. Ödeme (OK - Animated) -->
+                        <div style="display:flex; align-items:center;">
+                            <div class="link-line">
+                                <div class="packet" style="width:8px; height:8px;"></div>
+                            </div>
+                            <div class="node flash-success"><i class="fa-solid fa-credit-card"></i>Ödeme</div>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- Result -->
+                <div
+                    style="margin-top: 10px; border: 1px solid var(--accent-yellow); display:inline-block; padding: 10px 20px; border-radius: 8px; color: var(--accent-yellow);">
+                    <i class="fa-solid fa-bolt"></i> Circuit Breaker: <strong>AÇIK</strong> (Partial Content:
+                    Uçuş+Otel+Ödeme)
+                </div>
+            </section>
+
+            <!-- SLIDE 9: Kapanış -->
+            <section>
+                <div
+                    style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 50vh;">
+                    <h2 style="font-size: 3em; color: white;">TEŞEKKÜRLER</h2>
+                    <div style="width: 100px; height: 4px; background: var(--accent-blue); margin: 20px 0;"></div>
+                    <p style="font-size: 1.2em; color: #777;">Dinlediğiniz için sağ olun.</p>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true,
+            margin: 0.05,
+            width: 1400,
+            height: 900,
+            controls: true,
+            progress: true,
+            center: true,
+            transition: 'slide'
+        });
+    </script>
+</body>
+
+</html>

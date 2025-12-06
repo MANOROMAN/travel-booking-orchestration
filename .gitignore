@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+dist/
+.DS_Store
+
+# Environment
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# Backend Build
+*.js.map
+*.d.ts
+
+# User Private Notes (EZBER KAĞIDI - GIZLI)
+sunum/sunum_calisma_notlari.md
+
+# Logs
+*.log
+npm-debug.log*
