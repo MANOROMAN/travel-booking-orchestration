@@ -1,109 +1,123 @@
-# ✈️ Seyahat Rezervasyon API Orkestrasyonu (Travel Booking System)
+<div align="center">
 
-![NestJS](https://img.shields.io/badge/nestjs-%23E0234E.svg?style=for-the-badge&logo=nestjs&logoColor=white)
-![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
+# ✈️ Travel Booking Orchestration System
 
-Bu proje, Dağıtık Sistemlerde **API Orkestrasyonu**, **Korelasyon Takibi (Tracing)** ve **Devre Kesici (Circuit Breaker)** desenlerinin nasıl uygulandığını göstermek amacıyla geliştirilmiş bir simülasyonudur.
+[![NestJS](https://img.shields.io/badge/NestJS-E0234E?style=for-the-badge&logo=nestjs&logoColor=white)](https://nestjs.com/)
+[![Microservices](https://img.shields.io/badge/Microservices-Architecture-blue?style=for-the-badge&logo=docker&logoColor=white)](https://microservices.io/)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](./LICENSE)
 
-## 🎯 Projenin Amacı
+**A resilient API Orchestration implementation simulating a distributed Travel Booking System, featuring Circuit Breaker patterns and Composite Endpoints.**
 
-Mikroservis mimarisinde karşılaşılan yaygın sorunlara (Zincirleme Hata, İzlenebilirlik Kaybı) çözüm üretmek ve aşağıdaki desenleri uygulamalı olarak göstermek:
-
-1.  **API Orchestration:** Merkezi bir servisin (`Trip Orchestrator`), Uçuş, Otel ve Araç servislerini paralel olarak yönetmesi.
-2.  **Composite Endpoint:** İstemcinin (Client) tek bir istekle (`GET /trips/:id`), farklı servislerden toplanan (aggregated) tüm tatil verisine ulaşması.
-3.  **Circuit Breaker (Resilience):** Servislerden biri (örn. Araba Kiralama) çöktüğünde sistemin tamamen durmasını engelleyip, kısmi yanıt dönerek hayatta kalması.
-4.  **Distributed Tracing:** Her isteğe atanan `X-Correlation-ID` ile logların uçtan uca takibi.
+</div>
 
 ---
 
-## 🏗️ Mimari Yapı
+## 📖 Overview
 
-Proje 5 ana bileşenden oluşur:
+In distributed microservice architectures, managing communication between services and handling failures gracefully is critical. This project demonstrates a robust implementation of **API Orchestration** to solve these challenges.
 
-*   **Client (Frontend):** HTML/TailwindCSS ile geliştirilmiş, kullanıcı arayüzü.
-*   **Trip Orchestrator (Gateway):** Ana yönetici servis. İstekleri dağıtır ve sonuçları birleştirir.
-*   **Flight Service:** Uçuş bilgilerini sağlayan mikroservis (Port: 3001).
-*   **Hotel Service:** Otel bilgilerini sağlayan mikroservis (Port: 3002).
-*   **Car Service:** Araç kiralama bilgilerini sağlayan mikroservis (Port: 3004).
-*   **Payment Service:** Ödeme işlemlerini simüle eden servis (Port: 3003).
+Instead of the client (frontend) calling multiple services individually, a central **Orchestrator** manages the workflow, aggregates data, and provides resilience against service failures using **Circuit Breakers**.
+
+## ✨ Key Features
+
+- **🛡️ API Orchestration:** Centralized management of Flight, Hotel, Car, and Payment services.
+- **🔌 Composite Endpoint:** Aggregates data from 4 different microservices into a single `GET /trips/:id` response.
+- **⚡ Circuit Breaker (Resilience):** Prevents cascading failures. If a service (e.g., Car Rental) is down, the system continues to function by returning partial data.
+- **🔍 Distributed Tracing:** Full observablity with `X-Correlation-ID` tracking across all microservices.
+- **🏎️ High Performance:** Parallel execution of service calls using `Promise.allSettled`.
 
 ---
 
-## 🚀 Kurulum ve Çalıştırma
+## 🏗️ Architecture
 
-### Gereksinimler
-*   Node.js (v16+)
-*   npm
+The system consists of 5 main components:
 
-### 1. Projeyi Klonlayın
+| Service | Port | Description |
+| :--- | :--- | :--- |
+| **Trip Orchestrator** | `3000` | **Gateway & Orchestrator.** The entry point for the client. |
+| **Flight Service** | `3001` | Provides mockup flight data. |
+| **Hotel Service** | `3002` | Provides mockup hotel booking data. |
+| **Payment Service** | `3003` | Simulates payment processing. |
+| **Car Service** | `3004` | Provides car rental options (Simulates failures). |
+| **Client** | `8080` | HTML/JS Frontend dashboard. |
+
+---
+
+## 🚀 Installation & Usage
+
+### Prerequisites
+- Node.js (v16 or higher)
+- npm
+
+### 1. Clone the Repository
 ```bash
-git clone https://github.com/kullaniciadi/travel-booking-system.git
-cd travel-booking-system
+git clone https://github.com/MANOROMAN/travel-booking-orchestration.git
+cd travel-booking-orchestration
 ```
 
-### 2. Bağımlılıkları Yükleyin
-Ana dizinde aşağıdaki komutu çalıştırın:
+### 2. Install Dependencies
+Run in the root directory:
 ```bash
 npm install
 ```
 
-### 3. Servisleri Başlatın
-Tüm mikroservisleri aynı anda başlatmak için hazırlanmış scripti kullanabilirsiniz:
+### 3. Run the System
+You can start all microservices simultaneously using the provided script:
 
-```bash
-# Windows (PowerShell)
+**Windows (PowerShell):**
+```powershell
 .\baslat.ps1
-
-# veya tek tek elle:
-# Terminal 1:
-npm run start:flight
-# Terminal 2:
-npm run start:hotel
-# Terminal 3:
-npm run start:payment
-# Terminal 4:
-npm run start:car
-# Terminal 5 (Orchestrator):
-npm run start:orchestrator
 ```
 
-### 4. Arayüzü Açın
-`client/index.html` dosyasını tarayıcınızda açın veya Live Server kullanın.
+**Manual Start:**
+If you prefer, open 5 separate terminals and run:
+`npm run start:flight`
+`npm run start:hotel`
+`npm run start:payment`
+`npm run start:car`
+`npm run start:orchestrator`
+
+### 4. Open the Client
+Open `client/index.html` in your browser (or use Live Server).
 
 ---
 
-## 🧪 Test Senaryoları (Demo)
+## 🧪 Demo Scenarios
 
-### ✅ Senaryo A: Her Şey Yolunda
-*   Tüm servisler çalışırken "ARA" butonuna basın.
-*   **Sonuç:** Uçuş, Otel, Araba ve Ödeme kartlarının hepsi dolar. Yeşil "Başarılı" mesajı görünür.
+### ✅ Scenario A: Success Path
+1.  Ensure all services are running.
+2.  Click **"ARA" (Search)** on the frontend.
+3.  **Result:** All cards (Flight, Hotel, Car, Payment) are populated. Status is "Success".
 
-### ⚠️ Senaryo B: Kısmi Hata (Circuit Breaker)
-*   Araba servisini durdurun (Termimali kapatın) veya kod içinden gecikmeyi artırın.
-*   "ARA" butonuna basın.
-*   **Sonuç:** Sistem bir süre bekler (Timeout), ardından Circuit Breaker devreye girer.
-*   Uçak ve Otel bilgileri gelir, ancak Araba kartında **"Hata: Servis Erişilemiyor"** yazar.
-*   **Önemli:** Sistem çökmez, kullanıcı diğer hizmetleri görmeye devam eder.
-
----
-
-## 📂 Kod Rehberi
-
-Jüri veya inceleyenler için önemli kod blokları:
-
-| Kavram | Dosya | Açıklama |
-| :--- | :--- | :--- |
-| **Circuit Breaker** | `apps/trip-orchestrator/.../trip-orchestrator.service.ts` | Opossum kütüphanesi ile devre kesici tanımları. |
-| **Orchestration** | `apps/trip-orchestrator/.../trip-orchestrator.service.ts` | `Promise.allSettled` ile paralel istek yönetimi. |
-| **Correlation ID** | `libs/common/middleware/correlation.middleware.ts` | İsteklere benzersiz ID atayan middleware. |
+### ⚠️ Scenario B: Partial Failure (Resilience)
+1.  Stop the **Car Service** (Ctrl+C in its terminal).
+2.  Click **"ARA" (Search)** again.
+3.  **Result:** The system waits for the timeout (2s), then the **Circuit Breaker** opens.
+4.  Flight and Hotel data is displayed. Car card shows an **"Unavailable"** error state. The system does not crash.
 
 ---
 
-## 👨‍💻 İletişim
+## 📂 Project Structure
 
-*   **Geliştirici:** Yusuf GÜNEL
-*   **Öğrenci No:** 224410055
+```
+travel-booking-system/
+├── apps/
+│   ├── trip-orchestrator/   # Main Gateway Logic
+│   ├── flight-service/      # Microservice 1
+│   ├── hotel-service/       # Microservice 2
+│   ├── car-service/         # Microservice 3
+│   └── payment-service/     # Microservice 4
+├── client/                  # Frontend (HTML/CSS)
+├── libs/                    # Shared code (Middleware, etc.)
+└── package.json             # Dependencies
+```
 
 ---
-*Bu proje Yazılım Mühendisliği dersi kapsamında geliştirilmiştir.*
+
+<div align="center">
+
+**Developed with ❤️ using NestJS**
+
+</div>
